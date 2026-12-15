@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-local-itonami
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiapprovalsurface.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-local-itonami")
+  (:iri-base "https://itonami.cloud/ns/itonami-approval-surface#")
+
+  (class :itonami-approval-surface/ApprovalEffect
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-approval-surface/DomainGovernedArtifact])
+    (:primary-key :itonami-approval-surface/effectId)
+    (:required [:itonami-approval-surface/effectId :itonami-approval-surface/effectKind :itonami-approval-surface/originActor :itonami-approval-surface/riskLevel :itonami-approval-surface/submittedAt :itonami-approval-surface/isAwaitingDecision :itonami-approval-surface/workspaceId :itonami-approval-surface/providerEffectId])
+    (:invariant "An ApprovalEffect must have a riskLevel assigned by the governor before it becomes visible in the approval queue.")
+    (:meaning "Server-side governor that classifies effects and assigns risk levels before they reach the approval surface."))
+
+  (class :itonami-approval-surface/WorkspaceContext
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-approval-surface/DomainGovernedArtifact])
+    (:primary-key :itonami-approval-surface/workspaceId)
+    (:required [:itonami-approval-surface/workspaceId :itonami-approval-surface/workspaceKind :itonami-approval-surface/displayName :itonami-approval-surface/isActive :itonami-approval-surface/sessionId])
+    (:invariant "ProviderEffect.isPureEntry must be true for all effects declared in this repository; no native runtime dependencies are permitted.")
+    (:meaning "Ensures the local app supplies only pure entry points to the kotoba-shell host, with no embedded React bundles or system WebView content."))
+
+  (class :itonami-approval-surface/DecisionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-approval-surface/DomainGovernedArtifact])
+    (:primary-key :itonami-approval-surface/decisionId)
+    (:required [:itonami-approval-surface/decisionId :itonami-approval-surface/outcome :itonami-approval-surface/rationale :itonami-approval-surface/decidedAt :itonami-approval-surface/isOverridden :itonami-approval-surface/effectId])
+    (:invariant "No property or link in the view layer may reference a concrete design system token; all styling is resolved through SkinProfile.")
+    (:meaning "Enforces that the view layer (view.cljc) contains no skin-specific class names (dads-* or liquid-glass__*), delegating all visual decisions"))
+
+  (class :itonami-approval-surface/SkinProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-approval-surface/DomainGovernedArtifact])
+    (:primary-key :itonami-approval-surface/skinId)
+    (:required [:itonami-approval-surface/skinId :itonami-approval-surface/skinFamily :itonami-approval-surface/tokenBridge :itonami-approval-surface/isEnabled :itonami-approval-surface/lastSyncedAt :itonami-approval-surface/workspaceId])
+    (:invariant "DecisionRecord.outcome must be one of the four allowed values (approve, reject, defer, escalate); no action may mutate server-side business")
+    (:meaning "Guards the architectural boundary that this surface is read-and-decide only — business logic lives in the server-side governor, not here."))
+
+  (class :itonami-approval-surface/ProviderEffect
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-approval-surface/DomainGovernedArtifact])
+    (:primary-key :itonami-approval-surface/providerEffectId)
+    (:required [:itonami-approval-surface/providerEffectId :itonami-approval-surface/effectType :itonami-approval-surface/isPureEntry :itonami-approval-surface/declaredAt :itonami-approval-surface/invocationCount])
+    (:invariant "WorkspaceContext.workspaceKind must resolve to a registered kind with a valid ISIC Rev.5 code (e.g. 5829 for software/native-actor).")
+    (:meaning "Maintains the registry of workspace kinds and their ISIC Rev.5 classifications for the catalog."))
+
+  (class :itonami-approval-surface/SigninSession
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-approval-surface/DomainGovernedArtifact])
+    (:primary-key :itonami-approval-surface/sessionId)
+    (:required [:itonami-approval-surface/sessionId :itonami-approval-surface/authMethod :itonami-approval-surface/accessLevel :itonami-approval-surface/isAuthenticated :itonami-approval-surface/startedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An authentication session for the native approval surface, tracking org sign-in and access state."))
+
+  (relation :itonami-approval-surface/workspaceContainsEffect
+    (:from :itonami-approval-surface/WorkspaceContext)
+    (:to :itonami-approval-surface/ApprovalEffect)
+    (:foreign-key :itonami-approval-surface/workspaceId))
+
+  (relation :itonami-approval-surface/effectHasDecision
+    (:from :itonami-approval-surface/ApprovalEffect)
+    (:to :itonami-approval-surface/DecisionRecord)
+    (:foreign-key :itonami-approval-surface/effectId))
+
+  (relation :itonami-approval-surface/sessionAccessesWorkspace
+    (:from :itonami-approval-surface/SigninSession)
+    (:to :itonami-approval-surface/WorkspaceContext)
+    (:foreign-key :itonami-approval-surface/sessionId))
+
+  (relation :itonami-approval-surface/workspaceUsesSkin
+    (:from :itonami-approval-surface/WorkspaceContext)
+    (:to :itonami-approval-surface/SkinProfile)
+    (:foreign-key :itonami-approval-surface/workspaceId))
+
+  (relation :itonami-approval-surface/providerEffectTriggersApproval
+    (:from :itonami-approval-surface/ProviderEffect)
+    (:to :itonami-approval-surface/ApprovalEffect)
+    (:foreign-key :itonami-approval-surface/providerEffectId))
+
+  (action :itonami-approval-surface/approve-effect
+    (:target :itonami-approval-surface/ApprovalEffect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve a pending effect in the approval queue, creating a DecisionRecord with outcome 'approve'."))
+
+  (action :itonami-approval-surface/reject-effect
+    (:target :itonami-approval-surface/ApprovalEffect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reject a pending effect, recording the rationale and creating a DecisionRecord with outcome 'reject'."))
+
+  (action :itonami-approval-surface/defer-effect
+    (:target :itonami-approval-surface/ApprovalEffect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Defer a pending effect for later review without making a final decision."))
+
+  (action :itonami-approval-surface/activate-skin-profile
+    (:target :itonami-approval-surface/SkinProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Set a skin profile as the active design system for the current workspace."))
+
+  (action :itonami-approval-surface/start-signin-session
+    (:target :itonami-approval-surface/SigninSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a new authentication session for the native approval surface."))
+
+  (action :itonami-approval-surface/escalate-effect
+    (:target :itonami-approval-surface/ApprovalEffect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Escalate a pending effect to a higher authority when risk exceeds threshold."))
+
+)
