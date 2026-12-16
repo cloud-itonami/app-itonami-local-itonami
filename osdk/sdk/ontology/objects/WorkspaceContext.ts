@@ -1,9 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ApprovalEffect } from './ApprovalEffect.js';
-import type { SigninSession } from './SigninSession.js';
+import type { ProviderEffect } from './ProviderEffect.js';
 import type { SkinProfile } from './SkinProfile.js';
+import type { SigninSession } from './SigninSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +19,33 @@ import type {
 
 export namespace WorkspaceContext {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'displayName'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'sessionId'
+    | 'isicRev5Code'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'workspaceId'
     | 'workspaceKind';
 
   export interface Links {
-    readonly effects: ApprovalEffect.ObjectSet;
-    readonly session: $SingleLinkAccessor<SigninSession>;
+    readonly effects: ProviderEffect.ObjectSet;
+    readonly sessions: SigninSession.ObjectSet;
     readonly skins: SkinProfile.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +79,21 @@ export namespace WorkspaceContext {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsicRev5Code'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isicRev5Code: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sessionId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +148,7 @@ export interface WorkspaceContext extends $ObjectTypeDefinition {
     strictProps: WorkspaceContext.StrictProps;
     requiredProps: 'workspaceId';
     apiName: 'WorkspaceContext';
-    description: 'A workspace or tenant context that scopes approval effects and determines which effects are visible.';
+    description: 'A workspace grouping that scopes provider effects, skin profiles, and sign-in sessions.';
     displayName: 'Workspace Context';
     icon: {
       type: 'blueprint';
@@ -143,20 +157,26 @@ export interface WorkspaceContext extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      effects: $ObjectMetadata.Link<ApprovalEffect, true>;
-      session: $ObjectMetadata.Link<SigninSession, false>;
+      effects: $ObjectMetadata.Link<ProviderEffect, true>;
+      sessions: $ObjectMetadata.Link<SigninSession, true>;
       skins: $ObjectMetadata.Link<SkinProfile, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'workspaceId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +210,21 @@ export interface WorkspaceContext extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsicRev5Code'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionId'
+       *   display name: 'OntologyVerificationState'
        */
-      sessionId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

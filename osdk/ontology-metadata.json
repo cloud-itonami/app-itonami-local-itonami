@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-skin-profile": {
       "apiName": "activate-skin-profile",
-      "description": "Set a skin profile as the active design system for the current workspace.",
+      "description": "Activates a skin profile for the current workspace, setting isActive to true.",
       "displayName": "Activate Skin Profile",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -91,31 +109,31 @@
             }
           }
         },
-        "isEnabled": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsEnabled",
+          "displayName": "IsActive",
           "required": true,
           "typeClasses": []
         },
-        "lastSyncedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "skinFamily": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SkinFamily",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "skinId": {
@@ -127,12 +145,21 @@
           "required": true,
           "typeClasses": []
         },
-        "tokenBridge": {
+        "skinName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TokenBridge",
+          "displayName": "SkinName",
+          "required": true,
+          "typeClasses": []
+        },
+        "tokenBridgeVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TokenBridgeVersion",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "approve-effect": {
       "apiName": "approve-effect",
-      "description": "Approve a pending effect in the approval queue, creating a DecisionRecord with outcome 'approve'.",
+      "description": "Records a human approval decision on a provider effect, transitioning it to VALIDATE_AND_EXECUTE.",
       "displayName": "Approve Effect",
       "operations": [
         {
@@ -178,6 +205,24 @@
         }
       ],
       "parameters": {
+        "approvalId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ApprovalId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -187,22 +232,40 @@
           "required": true,
           "typeClasses": []
         },
+        "decidedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DecidedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "decidedBy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecidedBy",
+          "required": true,
+          "typeClasses": []
+        },
+        "decision": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Decision",
+          "required": true,
+          "typeClasses": []
+        },
         "effectId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "EffectId",
-          "required": true,
-          "typeClasses": []
-        },
-        "effectKind": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EffectKind",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -276,48 +339,30 @@
             }
           }
         },
-        "isAwaitingDecision": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsAwaitingDecision",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "originActor": {
+        "rationale": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OriginActor",
+          "displayName": "Rationale",
           "required": true,
           "typeClasses": []
         },
-        "providerEffectId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProviderEffectId",
-          "required": false,
-          "typeClasses": []
-        },
-        "riskLevel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RiskLevel",
-          "required": true,
-          "typeClasses": []
-        },
-        "submittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -337,15 +382,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "workspaceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkspaceId",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -354,7 +390,7 @@
     },
     "defer-effect": {
       "apiName": "defer-effect",
-      "description": "Defer a pending effect for later review without making a final decision.",
+      "description": "Defers the approval decision, keeping the effect in a pending state for later review.",
       "displayName": "Defer Effect",
       "operations": [
         {
@@ -363,6 +399,24 @@
         }
       ],
       "parameters": {
+        "approvalId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ApprovalId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -372,22 +426,40 @@
           "required": true,
           "typeClasses": []
         },
+        "decidedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DecidedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "decidedBy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecidedBy",
+          "required": true,
+          "typeClasses": []
+        },
+        "decision": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Decision",
+          "required": true,
+          "typeClasses": []
+        },
         "effectId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "EffectId",
-          "required": true,
-          "typeClasses": []
-        },
-        "effectKind": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EffectKind",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -461,48 +533,30 @@
             }
           }
         },
-        "isAwaitingDecision": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsAwaitingDecision",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "originActor": {
+        "rationale": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OriginActor",
+          "displayName": "Rationale",
           "required": true,
           "typeClasses": []
         },
-        "providerEffectId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProviderEffectId",
-          "required": false,
-          "typeClasses": []
-        },
-        "riskLevel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RiskLevel",
-          "required": true,
-          "typeClasses": []
-        },
-        "submittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -522,15 +576,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "workspaceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkspaceId",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -539,7 +584,7 @@
     },
     "escalate-effect": {
       "apiName": "escalate-effect",
-      "description": "Escalate a pending effect to a higher authority when risk exceeds threshold.",
+      "description": "Escalates the effect to a higher-authority decision chain, incrementing chain depth.",
       "displayName": "Escalate Effect",
       "operations": [
         {
@@ -548,6 +593,24 @@
         }
       ],
       "parameters": {
+        "approvalId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ApprovalId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -557,22 +620,40 @@
           "required": true,
           "typeClasses": []
         },
+        "decidedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DecidedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "decidedBy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecidedBy",
+          "required": true,
+          "typeClasses": []
+        },
+        "decision": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Decision",
+          "required": true,
+          "typeClasses": []
+        },
         "effectId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "EffectId",
-          "required": true,
-          "typeClasses": []
-        },
-        "effectKind": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EffectKind",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -646,48 +727,30 @@
             }
           }
         },
-        "isAwaitingDecision": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsAwaitingDecision",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "originActor": {
+        "rationale": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OriginActor",
+          "displayName": "Rationale",
           "required": true,
           "typeClasses": []
         },
-        "providerEffectId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProviderEffectId",
-          "required": false,
-          "typeClasses": []
-        },
-        "riskLevel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RiskLevel",
-          "required": true,
-          "typeClasses": []
-        },
-        "submittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -707,15 +770,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "workspaceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkspaceId",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -724,7 +778,7 @@
     },
     "reject-effect": {
       "apiName": "reject-effect",
-      "description": "Reject a pending effect, recording the rationale and creating a DecisionRecord with outcome 'reject'.",
+      "description": "Records a human rejection decision, blocking the provider effect from execution.",
       "displayName": "Reject Effect",
       "operations": [
         {
@@ -733,6 +787,24 @@
         }
       ],
       "parameters": {
+        "approvalId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ApprovalId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -742,22 +814,40 @@
           "required": true,
           "typeClasses": []
         },
+        "decidedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DecidedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "decidedBy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecidedBy",
+          "required": true,
+          "typeClasses": []
+        },
+        "decision": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Decision",
+          "required": true,
+          "typeClasses": []
+        },
         "effectId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "EffectId",
-          "required": true,
-          "typeClasses": []
-        },
-        "effectKind": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EffectKind",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -831,48 +921,30 @@
             }
           }
         },
-        "isAwaitingDecision": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsAwaitingDecision",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "originActor": {
+        "rationale": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OriginActor",
+          "displayName": "Rationale",
           "required": true,
           "typeClasses": []
         },
-        "providerEffectId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProviderEffectId",
-          "required": false,
-          "typeClasses": []
-        },
-        "riskLevel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RiskLevel",
-          "required": true,
-          "typeClasses": []
-        },
-        "submittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -893,15 +965,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workspaceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkspaceId",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.reject-effect",
@@ -909,8 +972,8 @@
     },
     "start-signin-session": {
       "apiName": "start-signin-session",
-      "description": "Initiate a new authentication session for the native approval surface.",
-      "displayName": "Start Sign-in Session",
+      "description": "Initiates a new organisation sign-in session from the native approval surface.",
+      "displayName": "Start Sign-In Session",
       "operations": [
         {
           "objectTypeApiName": "SigninSession",
@@ -918,22 +981,13 @@
         }
       ],
       "parameters": {
-        "accessLevel": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccessLevel",
-          "required": true,
-          "typeClasses": []
-        },
-        "authMethod": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "AuthMethod",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -981,6 +1035,15 @@
             }
           }
         },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -1016,13 +1079,31 @@
             }
           }
         },
-        "isAuthenticated": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsAuthenticated",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "orgId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrgId",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sessionId": {
@@ -1040,7 +1121,16 @@
           },
           "description": "",
           "displayName": "StartedAt",
-          "required": false,
+          "required": true,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1060,6 +1150,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "workspaceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkspaceId",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.start-signin-session",
@@ -1068,117 +1167,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-local-itonami under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ApprovalEffect": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1187,29 +1278,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "workspace",
+          "apiName": "effect",
           "cardinality": "ONE",
-          "displayName": "workspace",
-          "foreignKeyPropertyApiName": "workspaceId",
-          "linkTypeRid": "ri.WorkspaceContext.workspace-contains-effect.ApprovalEffect",
-          "objectTypeApiName": "WorkspaceContext",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "decisions",
-          "cardinality": "MANY",
-          "displayName": "decisions",
-          "linkTypeRid": "ri.ApprovalEffect.effect-has-decision.DecisionRecord",
-          "objectTypeApiName": "DecisionRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "providerEffect",
-          "cardinality": "ONE",
-          "displayName": "providerEffect",
-          "foreignKeyPropertyApiName": "providerEffectId",
-          "linkTypeRid": "ri.ProviderEffect.provider-effect-triggers-approval.ApprovalEffect",
+          "displayName": "effect",
+          "foreignKeyPropertyApiName": "effectId",
+          "linkTypeRid": "ri.ProviderEffect.effect-has-approval.ApprovalEffect",
           "objectTypeApiName": "ProviderEffect",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "records",
+          "cardinality": "MANY",
+          "displayName": "records",
+          "linkTypeRid": "ri.ApprovalEffect.approval-chains-to-record.DecisionRecord",
+          "objectTypeApiName": "DecisionRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1217,7 +1299,7 @@
         "aliases": [],
         "apiName": "ApprovalEffect",
         "datasources": [],
-        "description": "A pending effect awaiting human decision in the approval queue, originating from a vertical actor or workspace kind.",
+        "description": "A human decision record attached to a ProviderEffect — approve, reject, defer, or escalate.",
         "displayName": "Approval Effect",
         "icon": {
           "color": "#2D72D2",
@@ -1225,8 +1307,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "effectId",
+        "primaryKey": "approvalId",
         "properties": {
+          "approvalId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ApprovalId",
+            "rid": "ri.ApprovalEffect.approvalId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ApprovalEffect.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1239,24 +1345,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectId": {
+          "decidedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "EffectId",
-            "rid": "ri.ApprovalEffect.effectId",
+            "displayName": "DecidedAt",
+            "rid": "ri.ApprovalEffect.decidedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectKind": {
+          "decidedBy": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EffectKind",
-            "rid": "ri.ApprovalEffect.effectKind",
+            "displayName": "DecidedBy",
+            "rid": "ri.ApprovalEffect.decidedBy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decision": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Decision",
+            "rid": "ri.ApprovalEffect.decision",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "effectId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EffectId",
+            "rid": "ri.ApprovalEffect.effectId",
             "status": {
               "type": "active"
             },
@@ -1299,60 +1429,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAwaitingDecision": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsAwaitingDecision",
-            "rid": "ri.ApprovalEffect.isAwaitingDecision",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "originActor": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OriginActor",
-            "rid": "ri.ApprovalEffect.originActor",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ApprovalEffect.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "providerEffectId": {
+          "rationale": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProviderEffectId",
-            "rid": "ri.ApprovalEffect.providerEffectId",
+            "displayName": "Rationale",
+            "rid": "ri.ApprovalEffect.rationale",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "riskLevel": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RiskLevel",
-            "rid": "ri.ApprovalEffect.riskLevel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "submittedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SubmittedAt",
-            "rid": "ri.ApprovalEffect.submittedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ApprovalEffect.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1382,30 +1488,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workspaceId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkspaceId",
-            "rid": "ri.ApprovalEffect.workspaceId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ApprovalEffect",
         "status": "ACTIVE",
-        "titleProperty": "effectId"
+        "titleProperty": "approvalId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "DecisionRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1414,11 +1508,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "effect",
+          "apiName": "approval",
           "cardinality": "ONE",
-          "displayName": "effect",
-          "foreignKeyPropertyApiName": "effectId",
-          "linkTypeRid": "ri.ApprovalEffect.effect-has-decision.DecisionRecord",
+          "displayName": "approval",
+          "foreignKeyPropertyApiName": "approvalId",
+          "linkTypeRid": "ri.ApprovalEffect.approval-chains-to-record.DecisionRecord",
           "objectTypeApiName": "ApprovalEffect",
           "status": "ACTIVE"
         }
@@ -1427,7 +1521,7 @@
         "aliases": [],
         "apiName": "DecisionRecord",
         "datasources": [],
-        "description": "A human decision made on an approval effect, capturing the outcome and rationale.",
+        "description": "An immutable audit trail entry capturing the full decision chain for a provider effect.",
         "displayName": "Decision Record",
         "icon": {
           "color": "#2D72D2",
@@ -1435,50 +1529,50 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "decisionId",
+        "primaryKey": "recordId",
         "properties": {
+          "approvalId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ApprovalId",
+            "rid": "ri.DecisionRecord.approvalId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DecisionRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chainDepth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChainDepth",
+            "rid": "ri.DecisionRecord.chainDepth",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.DecisionRecord.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "decidedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DecidedAt",
-            "rid": "ri.DecisionRecord.decidedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "decisionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DecisionId",
-            "rid": "ri.DecisionRecord.decisionId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "effectId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EffectId",
-            "rid": "ri.DecisionRecord.effectId",
             "status": {
               "type": "active"
             },
@@ -1521,12 +1615,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOverridden": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsOverridden",
-            "rid": "ri.DecisionRecord.isOverridden",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DecisionRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1545,12 +1639,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rationale": {
+          "recordId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Rationale",
-            "rid": "ri.DecisionRecord.rationale",
+            "displayName": "RecordId",
+            "rid": "ri.DecisionRecord.recordId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RecordedAt",
+            "rid": "ri.DecisionRecord.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DecisionRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1584,14 +1702,14 @@
         },
         "rid": "ri.DecisionRecord",
         "status": "ACTIVE",
-        "titleProperty": "decisionId"
+        "titleProperty": "recordId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ProviderEffect": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1600,11 +1718,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "approvalEffects",
+          "apiName": "workspace",
+          "cardinality": "ONE",
+          "displayName": "workspace",
+          "foreignKeyPropertyApiName": "workspaceId",
+          "linkTypeRid": "ri.WorkspaceContext.workspace-contains-effect.ProviderEffect",
+          "objectTypeApiName": "WorkspaceContext",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "approvals",
           "cardinality": "MANY",
-          "displayName": "approvalEffects",
-          "linkTypeRid": "ri.ProviderEffect.provider-effect-triggers-approval.ApprovalEffect",
+          "displayName": "approvals",
+          "linkTypeRid": "ri.ProviderEffect.effect-has-approval.ApprovalEffect",
           "objectTypeApiName": "ApprovalEffect",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-shinzou-to-repository-anchor.ProviderEffect",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-shinzou-to-canonical-parent.ProviderEffect",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1612,7 +1757,7 @@
         "aliases": [],
         "apiName": "ProviderEffect",
         "datasources": [],
-        "description": "A native provider effect (network, keychain, file) declared in the app entry and consumed by the kotoba-shell host.",
+        "description": "A native provider effect (network, Keychain, file) awaiting human approval or already dispatched by the governor.",
         "displayName": "Provider Effect",
         "icon": {
           "color": "#2D72D2",
@@ -1620,8 +1765,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "providerEffectId",
+        "primaryKey": "effectId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProviderEffect.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1634,24 +1791,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "declaredAt": {
+          "effectId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "DeclaredAt",
-            "rid": "ri.ProviderEffect.declaredAt",
+            "displayName": "EffectId",
+            "rid": "ri.ProviderEffect.effectId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectType": {
+          "effectKind": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EffectType",
-            "rid": "ri.ProviderEffect.effectType",
+            "displayName": "EffectKind",
+            "rid": "ri.ProviderEffect.effectKind",
             "status": {
               "type": "active"
             },
@@ -1694,36 +1851,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "invocationCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "InvocationCount",
-            "rid": "ri.ProviderEffect.invocationCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isPureEntry": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPureEntry",
-            "rid": "ri.ProviderEffect.isPureEntry",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "providerEffectId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProviderEffectId",
-            "rid": "ri.ProviderEffect.providerEffectId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProviderEffect.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProviderEffect.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "riskScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "RiskScore",
+            "rid": "ri.ProviderEffect.riskScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.ProviderEffect.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1753,18 +1922,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workspaceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkspaceId",
+            "rid": "ri.ProviderEffect.workspaceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ProviderEffect",
         "status": "ACTIVE",
-        "titleProperty": "providerEffectId"
+        "titleProperty": "effectId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SigninSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1773,10 +1954,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "workspaces",
-          "cardinality": "MANY",
-          "displayName": "workspaces",
-          "linkTypeRid": "ri.SigninSession.session-accesses-workspace.WorkspaceContext",
+          "apiName": "workspace",
+          "cardinality": "ONE",
+          "displayName": "workspace",
+          "foreignKeyPropertyApiName": "workspaceId",
+          "linkTypeRid": "ri.WorkspaceContext.workspace-has-session.SigninSession",
           "objectTypeApiName": "WorkspaceContext",
           "status": "ACTIVE"
         }
@@ -1785,8 +1967,8 @@
         "aliases": [],
         "apiName": "SigninSession",
         "datasources": [],
-        "description": "An authentication session for the native approval surface, tracking org sign-in and access state.",
-        "displayName": "Sign-in Session",
+        "description": "An organisation sign-in session initiated from the native approval surface.",
+        "displayName": "Sign-In Session",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1795,24 +1977,12 @@
         "pluralDisplayName": "",
         "primaryKey": "sessionId",
         "properties": {
-          "accessLevel": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccessLevel",
-            "rid": "ri.SigninSession.accessLevel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "authMethod": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "AuthMethod",
-            "rid": "ri.SigninSession.authMethod",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SigninSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1855,6 +2025,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.SigninSession.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1867,12 +2049,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAuthenticated": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsAuthenticated",
-            "rid": "ri.SigninSession.isAuthenticated",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SigninSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "orgId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrgId",
+            "rid": "ri.SigninSession.orgId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SigninSession.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1903,6 +2109,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.SigninSession.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1926,6 +2144,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workspaceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkspaceId",
+            "rid": "ri.SigninSession.workspaceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SigninSession",
@@ -1937,7 +2167,7 @@
     "SkinProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1959,7 +2189,7 @@
         "aliases": [],
         "apiName": "SkinProfile",
         "datasources": [],
-        "description": "A design-system skin profile that maps shared vocabulary tokens to a concrete visual system (kotoba-ui or DADS).",
+        "description": "A design-system skin (DADS or liquid-glass) that can be activated for a workspace.",
         "displayName": "Skin Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1969,6 +2199,30 @@
         "pluralDisplayName": "",
         "primaryKey": "skinId",
         "properties": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.SkinProfile.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SkinProfile.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2017,36 +2271,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnabled": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsEnabled",
-            "rid": "ri.SkinProfile.isEnabled",
+            "displayName": "IsActive",
+            "rid": "ri.SkinProfile.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.SkinProfile.lastSyncedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "skinFamily": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SkinFamily",
-            "rid": "ri.SkinProfile.skinFamily",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SkinProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SkinProfile.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2065,12 +2319,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tokenBridge": {
+          "skinName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TokenBridge",
-            "rid": "ri.SkinProfile.tokenBridge",
+            "displayName": "SkinName",
+            "rid": "ri.SkinProfile.skinName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tokenBridgeVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TokenBridgeVersion",
+            "rid": "ri.SkinProfile.tokenBridgeVersion",
             "status": {
               "type": "active"
             },
@@ -2123,7 +2389,7 @@
     "WorkspaceContext": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2135,17 +2401,8 @@
           "apiName": "effects",
           "cardinality": "MANY",
           "displayName": "effects",
-          "linkTypeRid": "ri.WorkspaceContext.workspace-contains-effect.ApprovalEffect",
-          "objectTypeApiName": "ApprovalEffect",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "session",
-          "cardinality": "ONE",
-          "displayName": "session",
-          "foreignKeyPropertyApiName": "sessionId",
-          "linkTypeRid": "ri.SigninSession.session-accesses-workspace.WorkspaceContext",
-          "objectTypeApiName": "SigninSession",
+          "linkTypeRid": "ri.WorkspaceContext.workspace-contains-effect.ProviderEffect",
+          "objectTypeApiName": "ProviderEffect",
           "status": "ACTIVE"
         },
         {
@@ -2155,13 +2412,21 @@
           "linkTypeRid": "ri.WorkspaceContext.workspace-uses-skin.SkinProfile",
           "objectTypeApiName": "SkinProfile",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "sessions",
+          "cardinality": "MANY",
+          "displayName": "sessions",
+          "linkTypeRid": "ri.WorkspaceContext.workspace-has-session.SigninSession",
+          "objectTypeApiName": "SigninSession",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "WorkspaceContext",
         "datasources": [],
-        "description": "A workspace or tenant context that scopes approval effects and determines which effects are visible.",
+        "description": "A workspace grouping that scopes provider effects, skin profiles, and sign-in sessions.",
         "displayName": "Workspace Context",
         "icon": {
           "color": "#2D72D2",
@@ -2171,6 +2436,18 @@
         "pluralDisplayName": "",
         "primaryKey": "workspaceId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkspaceContext.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2231,24 +2508,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isicRev5Code": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.WorkspaceContext.isActive",
+            "displayName": "IsicRev5Code",
+            "rid": "ri.WorkspaceContext.isicRev5Code",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionId",
-            "rid": "ri.WorkspaceContext.sessionId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkspaceContext.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkspaceContext.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2309,54 +2598,176 @@
         "titleProperty": "workspaceId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiShinzouGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiShinzouGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-shinzou-to-repository-anchor.ProviderEffect",
+          "objectTypeApiName": "ProviderEffect",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiShinzouDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiShinzouDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-shinzou-to-canonical-parent.ProviderEffect",
+          "objectTypeApiName": "ProviderEffect",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiLocalItonami",
-    "description": "Ontology for the native approval queue surface of itonami.cloud, modelling pending effects, risk classification, workspace context, and human decision records.",
-    "displayName": "Itonami Approval Surface",
+    "description": "Governed ontology for the itonami.cloud native approval surface, modelling provider effects, skin profiles, sign-in sessions, and workspace contexts with human decision workflows.",
+    "displayName": "Itonami Shinzou Approval Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-local-itonami-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

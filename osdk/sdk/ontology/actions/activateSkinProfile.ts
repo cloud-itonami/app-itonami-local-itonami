@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateSkinProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,22 +47,22 @@ export namespace activateSkinProfile {
       nullable: false;
       type: 'string';
     };
-    isEnabled: {
-      displayName: 'IsEnabled';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    skinFamily: {
-      displayName: 'SkinFamily';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     skinId: {
@@ -59,8 +71,14 @@ export namespace activateSkinProfile {
       nullable: false;
       type: 'string';
     };
-    tokenBridge: {
-      displayName: 'TokenBridge';
+    skinName: {
+      displayName: 'SkinName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    tokenBridgeVersion: {
+      displayName: 'TokenBridgeVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,13 @@ export namespace activateSkinProfile {
   };
 
   /**
-   * Set a skin profile as the active design system for the current workspace.
+   * Activates a skin profile for the current workspace, setting isActive to true.
    */
   export interface Params {
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,15 +119,17 @@ export namespace activateSkinProfile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnabled: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly skinFamily: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly skinId: ActionParam.PrimitiveType<'string'>;
 
-    readonly tokenBridge: ActionParam.PrimitiveType<'string'>;
+    readonly skinName: ActionParam.PrimitiveType<'string'>;
+
+    readonly tokenBridgeVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace activateSkinProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Set a skin profile as the active design system for the current workspace.
+     * Activates a skin profile for the current workspace, setting isActive to true.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateSkinProfile.Params,
@@ -132,21 +156,24 @@ export namespace activateSkinProfile {
 }
 
 /**
- * Set a skin profile as the active design system for the current workspace.
+ * Activates a skin profile for the current workspace, setting isActive to true.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isEnabled
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
- * @param {ActionParam.PrimitiveType<"string">} skinFamily
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} skinId
- * @param {ActionParam.PrimitiveType<"string">} tokenBridge
+ * @param {ActionParam.PrimitiveType<"string">} skinName
+ * @param {ActionParam.PrimitiveType<"string">} tokenBridgeVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} [workspaceId]
@@ -154,7 +181,7 @@ export namespace activateSkinProfile {
 export interface activateSkinProfile extends ActionDefinition<activateSkinProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateSkinProfile';
-    description: 'Set a skin profile as the active design system for the current workspace.';
+    description: 'Activates a skin profile for the current workspace, setting isActive to true.';
     displayName: 'Activate Skin Profile';
     modifiedEntities: {
       SkinProfile: {

@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { WorkspaceContext } from './WorkspaceContext.js';
 import type { ApprovalEffect } from './ApprovalEffect.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +20,35 @@ import type {
 
 export namespace ProviderEffect {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'declaredAt'
-    | 'effectType'
+    | 'effectId'
+    | 'effectKind'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'invocationCount'
-    | 'isPureEntry'
-    | 'providerEffectId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'riskScore'
+    | 'statusLabel'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workspaceId';
 
   export interface Links {
-    readonly approvalEffects: ApprovalEffect.ObjectSet;
+    readonly approvals: ApprovalEffect.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly workspace: $SingleLinkAccessor<WorkspaceContext>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,15 +58,15 @@ export namespace ProviderEffect {
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredAt'
+     *   display name: 'EffectId'
      */
-    readonly declaredAt: $PropType['timestamp'] | undefined;
+    readonly effectId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EffectType'
+     *   display name: 'EffectKind'
      */
-    readonly effectType: $PropType['string'] | undefined;
+    readonly effectKind: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +88,27 @@ export namespace ProviderEffect {
     /**
      *   property status: active
      *
-     *   display name: 'InvocationCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly invocationCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPureEntry'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isPureEntry: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProviderEffectId'
+     *   display name: 'RiskScore'
      */
-    readonly providerEffectId: $PropType['string'];
+    readonly riskScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +121,12 @@ export namespace ProviderEffect {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkspaceId'
+     */
+    readonly workspaceId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -121,16 +148,16 @@ export interface ProviderEffect extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProviderEffect';
-  primaryKeyApiName: 'providerEffectId';
+  primaryKeyApiName: 'effectId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProviderEffect.ObjectSet;
     props: ProviderEffect.Props;
     linksType: ProviderEffect.Links;
     strictProps: ProviderEffect.StrictProps;
-    requiredProps: 'providerEffectId';
+    requiredProps: 'effectId';
     apiName: 'ProviderEffect';
-    description: 'A native provider effect (network, keychain, file) declared in the app entry and consumed by the kotoba-shell host.';
+    description: 'A native provider effect (network, Keychain, file) awaiting human approval or already dispatched by the governor.';
     displayName: 'Provider Effect';
     icon: {
       type: 'blueprint';
@@ -139,18 +166,27 @@ export interface ProviderEffect extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      approvalEffects: $ObjectMetadata.Link<ApprovalEffect, true>;
+      approvals: $ObjectMetadata.Link<ApprovalEffect, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      workspace: $ObjectMetadata.Link<WorkspaceContext, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'providerEffectId';
+    primaryKeyApiName: 'effectId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,15 +196,15 @@ export interface ProviderEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredAt'
+       *   display name: 'EffectId'
        */
-      declaredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      effectId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EffectType'
+       *   display name: 'EffectKind'
        */
-      effectType: $PropertyDef<'string', 'nullable', 'single'>;
+      effectKind: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +226,27 @@ export interface ProviderEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InvocationCount'
+       *   display name: 'OntologyVerificationState'
        */
-      invocationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPureEntry'
+       *   display name: 'RepositoryAnchorId'
        */
-      isPureEntry: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProviderEffectId'
+       *   display name: 'RiskScore'
        */
-      providerEffectId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,10 +259,16 @@ export interface ProviderEffect extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkspaceId'
+       */
+      workspaceId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ProviderEffect';
     status: 'ACTIVE';
-    titleProperty: 'providerEffectId';
+    titleProperty: 'effectId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +278,7 @@ export const ProviderEffect = {
   type: 'object',
   apiName: 'ProviderEffect',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'providerEffectId',
+  primaryKeyApiName: 'effectId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProviderEffect',

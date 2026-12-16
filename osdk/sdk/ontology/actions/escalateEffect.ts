@@ -11,22 +11,46 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace escalateEffect {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    approvalId: {
+      displayName: 'ApprovalId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    effectId: {
-      displayName: 'EffectId';
+    decidedAt: {
+      displayName: 'DecidedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    decidedBy: {
+      displayName: 'DecidedBy';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    effectKind: {
-      displayName: 'EffectKind';
+    decision: {
+      displayName: 'Decision';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    effectId: {
+      displayName: 'EffectId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     egressPermitted: {
@@ -47,35 +71,23 @@ export namespace escalateEffect {
       nullable: false;
       type: 'string';
     };
-    isAwaitingDecision: {
-      displayName: 'IsAwaitingDecision';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    originActor: {
-      displayName: 'OriginActor';
+    rationale: {
+      displayName: 'Rationale';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    providerEffectId: {
-      displayName: 'ProviderEffectId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    riskLevel: {
-      displayName: 'RiskLevel';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    submittedAt: {
-      displayName: 'SubmittedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -89,23 +101,25 @@ export namespace escalateEffect {
       nullable: false;
       type: 'string';
     };
-    workspaceId: {
-      displayName: 'WorkspaceId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Escalate a pending effect to a higher authority when risk exceeds threshold.
+   * Escalates the effect to a higher-authority decision chain, incrementing chain depth.
    */
   export interface Params {
+    readonly approvalId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectId: ActionParam.PrimitiveType<'string'>;
+    readonly decidedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly effectKind: ActionParam.PrimitiveType<'string'>;
+    readonly decidedBy: ActionParam.PrimitiveType<'string'>;
+
+    readonly decision: ActionParam.PrimitiveType<'string'>;
+
+    readonly effectId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,27 +127,21 @@ export namespace escalateEffect {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAwaitingDecision?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly originActor: ActionParam.PrimitiveType<'string'>;
+    readonly rationale: ActionParam.PrimitiveType<'string'>;
 
-    readonly providerEffectId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly riskLevel: ActionParam.PrimitiveType<'string'>;
-
-    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly workspaceId?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Escalate a pending effect to a higher authority when risk exceeds threshold.
+     * Escalates the effect to a higher-authority decision chain, incrementing chain depth.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: escalateEffect.Params,
@@ -148,31 +156,32 @@ export namespace escalateEffect {
 }
 
 /**
- * Escalate a pending effect to a higher authority when risk exceeds threshold.
+ * Escalates the effect to a higher-authority decision chain, incrementing chain depth.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} approvalId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} effectId
- * @param {ActionParam.PrimitiveType<"string">} effectKind
+ * @param {ActionParam.PrimitiveType<"timestamp">} [decidedAt]
+ * @param {ActionParam.PrimitiveType<"string">} decidedBy
+ * @param {ActionParam.PrimitiveType<"string">} decision
+ * @param {ActionParam.PrimitiveType<"string">} [effectId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAwaitingDecision]
- * @param {ActionParam.PrimitiveType<"string">} originActor
- * @param {ActionParam.PrimitiveType<"string">} [providerEffectId]
- * @param {ActionParam.PrimitiveType<"string">} riskLevel
- * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} rationale
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [workspaceId]
  */
 export interface escalateEffect extends ActionDefinition<escalateEffect.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'escalateEffect';
-    description: 'Escalate a pending effect to a higher authority when risk exceeds threshold.';
+    description: 'Escalates the effect to a higher-authority decision chain, incrementing chain depth.';
     displayName: 'Escalate Effect';
     modifiedEntities: {
       ApprovalEffect: {

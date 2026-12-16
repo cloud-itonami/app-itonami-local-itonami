@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,123 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-local-itonami under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objApprovalEffect = defineObject({
-  apiName: "ApprovalEffect",
-  displayName: "Approval Effect",
-  pluralDisplayName: "Approval Effects",
-  description: "A pending effect awaiting human decision in the approval queue, originating from a vertical actor or workspace kind.",
+export const objProviderEffect = defineObject({
+  apiName: "ProviderEffect",
+  displayName: "Provider Effect",
+  pluralDisplayName: "Provider Effects",
+  description: "A native provider effect (network, Keychain, file) awaiting human approval or already dispatched by the governor.",
   primaryKeyPropertyApiName: "effectId",
   titlePropertyApiName: "effectId",
   implementsInterfaces: interfaceMapping,
   properties: {
     effectId: str(),
     effectKind: str(),
-    originActor: str(),
-    riskLevel: str(),
-    submittedAt: ts(),
-    isAwaitingDecision: bool(),
+    riskScore: dbl(),
+    statusLabel: str(),
     workspaceId: str(),
-    providerEffectId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objWorkspaceContext = defineObject({
-  apiName: "WorkspaceContext",
-  displayName: "Workspace Context",
-  pluralDisplayName: "Workspace Contexts",
-  description: "A workspace or tenant context that scopes approval effects and determines which effects are visible.",
-  primaryKeyPropertyApiName: "workspaceId",
-  titlePropertyApiName: "workspaceId",
+export const objApprovalEffect = defineObject({
+  apiName: "ApprovalEffect",
+  displayName: "Approval Effect",
+  pluralDisplayName: "Approval Effects",
+  description: "A human decision record attached to a ProviderEffect — approve, reject, defer, or escalate.",
+  primaryKeyPropertyApiName: "approvalId",
+  titlePropertyApiName: "approvalId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    workspaceId: str(),
-    workspaceKind: str(),
-    displayName: str(),
-    isActive: bool(),
-    sessionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDecisionRecord = defineObject({
-  apiName: "DecisionRecord",
-  displayName: "Decision Record",
-  pluralDisplayName: "Decision Records",
-  description: "A human decision made on an approval effect, capturing the outcome and rationale.",
-  primaryKeyPropertyApiName: "decisionId",
-  titlePropertyApiName: "decisionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    decisionId: str(),
-    outcome: str(),
+    approvalId: str(),
+    decision: str(),
+    decidedBy: str(),
     rationale: str(),
     decidedAt: ts(),
-    isOverridden: bool(),
     effectId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,44 +181,24 @@ export const objSkinProfile = defineObject({
   apiName: "SkinProfile",
   displayName: "Skin Profile",
   pluralDisplayName: "Skin Profiles",
-  description: "A design-system skin profile that maps shared vocabulary tokens to a concrete visual system (kotoba-ui or DADS).",
+  description: "A design-system skin (DADS or liquid-glass) that can be activated for a workspace.",
   primaryKeyPropertyApiName: "skinId",
   titlePropertyApiName: "skinId",
   implementsInterfaces: interfaceMapping,
   properties: {
     skinId: str(),
-    skinFamily: str(),
-    tokenBridge: str(),
-    isEnabled: bool(),
-    lastSyncedAt: ts(),
+    skinName: str(),
+    isActive: bool(),
+    tokenBridgeVersion: str(),
+    activatedAt: ts(),
     workspaceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objProviderEffect = defineObject({
-  apiName: "ProviderEffect",
-  displayName: "Provider Effect",
-  pluralDisplayName: "Provider Effects",
-  description: "A native provider effect (network, keychain, file) declared in the app entry and consumed by the kotoba-shell host.",
-  primaryKeyPropertyApiName: "providerEffectId",
-  titlePropertyApiName: "providerEffectId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    providerEffectId: str(),
-    effectType: str(),
-    isPureEntry: bool(),
-    declaredAt: ts(),
-    invocationCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,22 +206,77 @@ export const objProviderEffect = defineObject({
 
 export const objSigninSession = defineObject({
   apiName: "SigninSession",
-  displayName: "Sign-in Session",
-  pluralDisplayName: "Sign-in Sessions",
-  description: "An authentication session for the native approval surface, tracking org sign-in and access state.",
+  displayName: "Sign-In Session",
+  pluralDisplayName: "Sign-In Sessions",
+  description: "An organisation sign-in session initiated from the native approval surface.",
   primaryKeyPropertyApiName: "sessionId",
   titlePropertyApiName: "sessionId",
   implementsInterfaces: interfaceMapping,
   properties: {
     sessionId: str(),
-    authMethod: str(),
-    accessLevel: str(),
-    isAuthenticated: bool(),
+    orgId: str(),
+    status: str(),
     startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    expiresAt: ts(),
+    workspaceId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objWorkspaceContext = defineObject({
+  apiName: "WorkspaceContext",
+  displayName: "Workspace Context",
+  pluralDisplayName: "Workspace Contexts",
+  description: "A workspace grouping that scopes provider effects, skin profiles, and sign-in sessions.",
+  primaryKeyPropertyApiName: "workspaceId",
+  titlePropertyApiName: "workspaceId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    workspaceId: str(),
+    workspaceKind: str(),
+    displayName: str(),
+    isicRev5Code: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDecisionRecord = defineObject({
+  apiName: "DecisionRecord",
+  displayName: "Decision Record",
+  pluralDisplayName: "Decision Records",
+  description: "An immutable audit trail entry capturing the full decision chain for a provider effect.",
+  primaryKeyPropertyApiName: "recordId",
+  titlePropertyApiName: "recordId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    recordId: str(),
+    chainDepth: int(),
+    outcome: str(),
+    recordedAt: ts(),
+    approvalId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -235,7 +294,7 @@ export const linkWorkspaceContainsEffect = defineLink({
     },
   },
   toMany: {
-    object: objApprovalEffect,
+    object: objProviderEffect,
     metadata: {
       apiName: "workspace",
       displayName: "workspace",
@@ -246,19 +305,19 @@ export const linkWorkspaceContainsEffect = defineLink({
   manyForeignKeyProperty: "workspaceId",
 });
 
-export const linkEffectHasDecision = defineLink({
-  apiName: "effectHasDecision",
+export const linkEffectHasApproval = defineLink({
+  apiName: "effectHasApproval",
   one: {
-    object: objApprovalEffect,
+    object: objProviderEffect,
     metadata: {
-      apiName: "decisions",
-      displayName: "decisions",
-      pluralDisplayName: "decisions",
+      apiName: "approvals",
+      displayName: "approvals",
+      pluralDisplayName: "approvals",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDecisionRecord,
+    object: objApprovalEffect,
     metadata: {
       apiName: "effect",
       displayName: "effect",
@@ -267,29 +326,6 @@ export const linkEffectHasDecision = defineLink({
     },
   },
   manyForeignKeyProperty: "effectId",
-});
-
-export const linkSessionAccessesWorkspace = defineLink({
-  apiName: "sessionAccessesWorkspace",
-  one: {
-    object: objSigninSession,
-    metadata: {
-      apiName: "workspaces",
-      displayName: "workspaces",
-      pluralDisplayName: "workspaces",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWorkspaceContext,
-    metadata: {
-      apiName: "session",
-      displayName: "session",
-      pluralDisplayName: "session",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "sessionId",
 });
 
 export const linkWorkspaceUsesSkin = defineLink({
@@ -315,40 +351,109 @@ export const linkWorkspaceUsesSkin = defineLink({
   manyForeignKeyProperty: "workspaceId",
 });
 
-export const linkProviderEffectTriggersApproval = defineLink({
-  apiName: "providerEffectTriggersApproval",
+export const linkWorkspaceHasSession = defineLink({
+  apiName: "workspaceHasSession",
   one: {
-    object: objProviderEffect,
+    object: objWorkspaceContext,
     metadata: {
-      apiName: "approvalEffects",
-      displayName: "approvalEffects",
-      pluralDisplayName: "approvalEffects",
+      apiName: "sessions",
+      displayName: "sessions",
+      pluralDisplayName: "sessions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objApprovalEffect,
+    object: objSigninSession,
     metadata: {
-      apiName: "providerEffect",
-      displayName: "providerEffect",
-      pluralDisplayName: "providerEffect",
+      apiName: "workspace",
+      displayName: "workspace",
+      pluralDisplayName: "workspace",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "providerEffectId",
+  manyForeignKeyProperty: "workspaceId",
+});
+
+export const linkApprovalChainsToRecord = defineLink({
+  apiName: "approvalChainsToRecord",
+  one: {
+    object: objApprovalEffect,
+    metadata: {
+      apiName: "records",
+      displayName: "records",
+      pluralDisplayName: "records",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDecisionRecord,
+    metadata: {
+      apiName: "approval",
+      displayName: "approval",
+      pluralDisplayName: "approval",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "approvalId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiShinzouToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiShinzouGovernedRecords",
+      displayName: "itonamiShinzouGovernedRecords",
+      pluralDisplayName: "itonamiShinzouGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProviderEffect,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiShinzouToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiShinzouDomainItems",
+      displayName: "itonamiShinzouDomainItems",
+      pluralDisplayName: "itonamiShinzouDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProviderEffect,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionApproveEffect = defineCreateObjectAction({
   objectType: objApprovalEffect,
   apiName: "approve-effect",
   displayName: "Approve Effect",
-  description: "Approve a pending effect in the approval queue, creating a DecisionRecord with outcome 'approve'.",
+  description: "Records a human approval decision on a provider effect, transitioning it to VALIDATE_AND_EXECUTE.",
   status: "active",
   parameterConfiguration: {
-    effectId: reqStr(),
-    effectKind: reqStr(),
-    originActor: reqStr(),
-    riskLevel: reqStr(),
+    approvalId: reqStr(),
+    decision: reqStr(),
+    decidedBy: reqStr(),
+    rationale: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,13 +466,13 @@ export const actionRejectEffect = defineCreateObjectAction({
   objectType: objApprovalEffect,
   apiName: "reject-effect",
   displayName: "Reject Effect",
-  description: "Reject a pending effect, recording the rationale and creating a DecisionRecord with outcome 'reject'.",
+  description: "Records a human rejection decision, blocking the provider effect from execution.",
   status: "active",
   parameterConfiguration: {
-    effectId: reqStr(),
-    effectKind: reqStr(),
-    originActor: reqStr(),
-    riskLevel: reqStr(),
+    approvalId: reqStr(),
+    decision: reqStr(),
+    decidedBy: reqStr(),
+    rationale: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,51 +485,13 @@ export const actionDeferEffect = defineCreateObjectAction({
   objectType: objApprovalEffect,
   apiName: "defer-effect",
   displayName: "Defer Effect",
-  description: "Defer a pending effect for later review without making a final decision.",
+  description: "Defers the approval decision, keeping the effect in a pending state for later review.",
   status: "active",
   parameterConfiguration: {
-    effectId: reqStr(),
-    effectKind: reqStr(),
-    originActor: reqStr(),
-    riskLevel: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateSkinProfile = defineCreateObjectAction({
-  objectType: objSkinProfile,
-  apiName: "activate-skin-profile",
-  displayName: "Activate Skin Profile",
-  description: "Set a skin profile as the active design system for the current workspace.",
-  status: "active",
-  parameterConfiguration: {
-    skinId: reqStr(),
-    skinFamily: reqStr(),
-    tokenBridge: reqStr(),
-    isEnabled: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionStartSigninSession = defineCreateObjectAction({
-  objectType: objSigninSession,
-  apiName: "start-signin-session",
-  displayName: "Start Sign-in Session",
-  description: "Initiate a new authentication session for the native approval surface.",
-  status: "active",
-  parameterConfiguration: {
-    sessionId: reqStr(),
-    authMethod: reqStr(),
-    accessLevel: reqStr(),
-    isAuthenticated: reqBool(),
+    approvalId: reqStr(),
+    decision: reqStr(),
+    decidedBy: reqStr(),
+    rationale: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -437,13 +504,51 @@ export const actionEscalateEffect = defineCreateObjectAction({
   objectType: objApprovalEffect,
   apiName: "escalate-effect",
   displayName: "Escalate Effect",
-  description: "Escalate a pending effect to a higher authority when risk exceeds threshold.",
+  description: "Escalates the effect to a higher-authority decision chain, incrementing chain depth.",
   status: "active",
   parameterConfiguration: {
-    effectId: reqStr(),
-    effectKind: reqStr(),
-    originActor: reqStr(),
-    riskLevel: reqStr(),
+    approvalId: reqStr(),
+    decision: reqStr(),
+    decidedBy: reqStr(),
+    rationale: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionActivateSkinProfile = defineCreateObjectAction({
+  objectType: objSkinProfile,
+  apiName: "activate-skin-profile",
+  displayName: "Activate Skin Profile",
+  description: "Activates a skin profile for the current workspace, setting isActive to true.",
+  status: "active",
+  parameterConfiguration: {
+    skinId: reqStr(),
+    skinName: reqStr(),
+    isActive: reqBool(),
+    tokenBridgeVersion: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionStartSigninSession = defineCreateObjectAction({
+  objectType: objSigninSession,
+  apiName: "start-signin-session",
+  displayName: "Start Sign-In Session",
+  description: "Initiates a new organisation sign-in session from the native approval surface.",
+  status: "active",
+  parameterConfiguration: {
+    sessionId: reqStr(),
+    orgId: reqStr(),
+    status: reqStr(),
+    startedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -17,35 +17,33 @@ import type {
 
 export namespace SigninSession {
   export type PropertyKeys =
-    | 'accessLevel'
-    | 'authMethod'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
-    | 'isAuthenticated'
+    | 'ontologyVerificationState'
+    | 'orgId'
+    | 'repositoryAnchorId'
     | 'sessionId'
     | 'startedAt'
+    | 'status'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workspaceId';
 
   export interface Links {
-    readonly workspaces: WorkspaceContext.ObjectSet;
+    readonly workspace: $SingleLinkAccessor<WorkspaceContext>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccessLevel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly accessLevel: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AuthMethod'
-     */
-    readonly authMethod: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +65,33 @@ export namespace SigninSession {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsAuthenticated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAuthenticated: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OrgId'
+     */
+    readonly orgId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,6 +107,12 @@ export namespace SigninSession {
     /**
      *   property status: active
      *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -100,6 +122,12 @@ export namespace SigninSession {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkspaceId'
+     */
+    readonly workspaceId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,8 +158,8 @@ export interface SigninSession extends $ObjectTypeDefinition {
     strictProps: SigninSession.StrictProps;
     requiredProps: 'sessionId';
     apiName: 'SigninSession';
-    description: 'An authentication session for the native approval surface, tracking org sign-in and access state.';
-    displayName: 'Sign-in Session';
+    description: 'An organisation sign-in session initiated from the native approval surface.';
+    displayName: 'Sign-In Session';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +167,13 @@ export interface SigninSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      workspaces: $ObjectMetadata.Link<WorkspaceContext, true>;
+      workspace: $ObjectMetadata.Link<WorkspaceContext, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'sessionId';
@@ -154,15 +182,9 @@ export interface SigninSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AccessLevel'
+       *   display name: 'CanonicalTargetId'
        */
-      accessLevel: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AuthMethod'
-       */
-      authMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +206,33 @@ export interface SigninSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsAuthenticated'
+       *   display name: 'OntologyVerificationState'
        */
-      isAuthenticated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OrgId'
+       */
+      orgId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,6 +248,12 @@ export interface SigninSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -217,6 +263,12 @@ export interface SigninSession extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkspaceId'
+       */
+      workspaceId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SigninSession';
     status: 'ACTIVE';
