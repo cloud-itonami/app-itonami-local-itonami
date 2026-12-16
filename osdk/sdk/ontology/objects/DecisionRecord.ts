@@ -17,48 +17,50 @@ import type {
 
 export namespace DecisionRecord {
   export type PropertyKeys =
+    | 'approvalId'
+    | 'canonicalTargetId'
+    | 'chainDepth'
     | 'createdAt'
-    | 'decidedAt'
-    | 'decisionId'
-    | 'effectId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOverridden'
+    | 'ontologyVerificationState'
     | 'outcome'
-    | 'rationale'
+    | 'recordedAt'
+    | 'recordId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly effect: $SingleLinkAccessor<ApprovalEffect>;
+    readonly approval: $SingleLinkAccessor<ApprovalEffect>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'ApprovalId'
+     */
+    readonly approvalId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChainDepth'
+     */
+    readonly chainDepth: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecidedAt'
-     */
-    readonly decidedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecisionId'
-     */
-    readonly decisionId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectId'
-     */
-    readonly effectId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +82,9 @@ export namespace DecisionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsOverridden'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOverridden: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +94,21 @@ export namespace DecisionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'Rationale'
+     *   display name: 'RecordedAt'
      */
-    readonly rationale: $PropType['string'] | undefined;
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordId'
+     */
+    readonly recordId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface DecisionRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DecisionRecord';
-  primaryKeyApiName: 'decisionId';
+  primaryKeyApiName: 'recordId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DecisionRecord.ObjectSet;
     props: DecisionRecord.Props;
     linksType: DecisionRecord.Links;
     strictProps: DecisionRecord.StrictProps;
-    requiredProps: 'decisionId';
+    requiredProps: 'recordId';
     apiName: 'DecisionRecord';
-    description: 'A human decision made on an approval effect, capturing the outcome and rationale.';
+    description: 'An immutable audit trail entry capturing the full decision chain for a provider effect.';
     displayName: 'Decision Record';
     icon: {
       type: 'blueprint';
@@ -146,42 +160,42 @@ export interface DecisionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      effect: $ObjectMetadata.Link<ApprovalEffect, false>;
+      approval: $ObjectMetadata.Link<ApprovalEffect, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'decisionId';
+    primaryKeyApiName: 'recordId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ApprovalId'
+       */
+      approvalId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChainDepth'
+       */
+      chainDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecidedAt'
-       */
-      decidedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecisionId'
-       */
-      decisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectId'
-       */
-      effectId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +217,9 @@ export interface DecisionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOverridden'
+       *   display name: 'OntologyVerificationState'
        */
-      isOverridden: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +229,21 @@ export interface DecisionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Rationale'
+       *   display name: 'RecordedAt'
        */
-      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordId'
+       */
+      recordId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface DecisionRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.DecisionRecord';
     status: 'ACTIVE';
-    titleProperty: 'decisionId';
+    titleProperty: 'recordId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const DecisionRecord = {
   type: 'object',
   apiName: 'DecisionRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'decisionId',
+  primaryKeyApiName: 'recordId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DecisionRecord',

@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkspaceContext } from './WorkspaceContext.js';
-import type { DecisionRecord } from './DecisionRecord.js';
 import type { ProviderEffect } from './ProviderEffect.js';
+import type { DecisionRecord } from './DecisionRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,28 +18,40 @@ import type {
 
 export namespace ApprovalEffect {
   export type PropertyKeys =
+    | 'approvalId'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'decidedAt'
+    | 'decidedBy'
+    | 'decision'
     | 'effectId'
-    | 'effectKind'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAwaitingDecision'
-    | 'originActor'
-    | 'providerEffectId'
-    | 'riskLevel'
-    | 'submittedAt'
+    | 'ontologyVerificationState'
+    | 'rationale'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workspaceId';
+    | 'validationDigest';
 
   export interface Links {
-    readonly decisions: DecisionRecord.ObjectSet;
-    readonly providerEffect: $SingleLinkAccessor<ProviderEffect>;
-    readonly workspace: $SingleLinkAccessor<WorkspaceContext>;
+    readonly effect: $SingleLinkAccessor<ProviderEffect>;
+    readonly records: DecisionRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ApprovalId'
+     */
+    readonly approvalId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +61,27 @@ export namespace ApprovalEffect {
     /**
      *   property status: active
      *
-     *   display name: 'EffectId'
+     *   display name: 'DecidedAt'
      */
-    readonly effectId: $PropType['string'];
+    readonly decidedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EffectKind'
+     *   display name: 'DecidedBy'
      */
-    readonly effectKind: $PropType['string'] | undefined;
+    readonly decidedBy: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Decision'
+     */
+    readonly decision: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EffectId'
+     */
+    readonly effectId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,33 +103,21 @@ export namespace ApprovalEffect {
     /**
      *   property status: active
      *
-     *   display name: 'IsAwaitingDecision'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAwaitingDecision: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OriginActor'
+     *   display name: 'Rationale'
      */
-    readonly originActor: $PropType['string'] | undefined;
+    readonly rationale: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProviderEffectId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly providerEffectId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RiskLevel'
-     */
-    readonly riskLevel: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SubmittedAt'
-     */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,12 +130,6 @@ export namespace ApprovalEffect {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkspaceId'
-     */
-    readonly workspaceId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,16 +151,16 @@ export interface ApprovalEffect extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ApprovalEffect';
-  primaryKeyApiName: 'effectId';
+  primaryKeyApiName: 'approvalId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ApprovalEffect.ObjectSet;
     props: ApprovalEffect.Props;
     linksType: ApprovalEffect.Links;
     strictProps: ApprovalEffect.StrictProps;
-    requiredProps: 'effectId';
+    requiredProps: 'approvalId';
     apiName: 'ApprovalEffect';
-    description: 'A pending effect awaiting human decision in the approval queue, originating from a vertical actor or workspace kind.';
+    description: 'A human decision record attached to a ProviderEffect — approve, reject, defer, or escalate.';
     displayName: 'Approval Effect';
     icon: {
       type: 'blueprint';
@@ -164,20 +169,31 @@ export interface ApprovalEffect extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      decisions: $ObjectMetadata.Link<DecisionRecord, true>;
-      providerEffect: $ObjectMetadata.Link<ProviderEffect, false>;
-      workspace: $ObjectMetadata.Link<WorkspaceContext, false>;
+      effect: $ObjectMetadata.Link<ProviderEffect, false>;
+      records: $ObjectMetadata.Link<DecisionRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'effectId';
+    primaryKeyApiName: 'approvalId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ApprovalId'
+       */
+      approvalId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,15 +203,27 @@ export interface ApprovalEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectId'
+       *   display name: 'DecidedAt'
        */
-      effectId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      decidedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EffectKind'
+       *   display name: 'DecidedBy'
        */
-      effectKind: $PropertyDef<'string', 'nullable', 'single'>;
+      decidedBy: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Decision'
+       */
+      decision: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EffectId'
+       */
+      effectId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,33 +245,21 @@ export interface ApprovalEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAwaitingDecision'
+       *   display name: 'OntologyVerificationState'
        */
-      isAwaitingDecision: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OriginActor'
+       *   display name: 'Rationale'
        */
-      originActor: $PropertyDef<'string', 'nullable', 'single'>;
+      rationale: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProviderEffectId'
+       *   display name: 'RepositoryAnchorId'
        */
-      providerEffectId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RiskLevel'
-       */
-      riskLevel: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SubmittedAt'
-       */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -256,16 +272,10 @@ export interface ApprovalEffect extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkspaceId'
-       */
-      workspaceId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ApprovalEffect';
     status: 'ACTIVE';
-    titleProperty: 'effectId';
+    titleProperty: 'approvalId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +285,7 @@ export const ApprovalEffect = {
   type: 'object',
   apiName: 'ApprovalEffect',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'effectId',
+  primaryKeyApiName: 'approvalId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ApprovalEffect',

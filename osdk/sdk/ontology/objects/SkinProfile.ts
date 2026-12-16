@@ -17,15 +17,18 @@ import type {
 
 export namespace SkinProfile {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnabled'
-    | 'lastSyncedAt'
-    | 'skinFamily'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'skinId'
-    | 'tokenBridge'
+    | 'skinName'
+    | 'tokenBridgeVersion'
     | 'updatedAt'
     | 'validationDigest'
     | 'workspaceId';
@@ -35,6 +38,18 @@ export namespace SkinProfile {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,21 +77,21 @@ export namespace SkinProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'IsActive'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SkinFamily'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly skinFamily: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +101,15 @@ export namespace SkinProfile {
     /**
      *   property status: active
      *
-     *   display name: 'TokenBridge'
+     *   display name: 'SkinName'
      */
-    readonly tokenBridge: $PropType['string'] | undefined;
+    readonly skinName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TokenBridgeVersion'
+     */
+    readonly tokenBridgeVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface SkinProfile extends $ObjectTypeDefinition {
     strictProps: SkinProfile.StrictProps;
     requiredProps: 'skinId';
     apiName: 'SkinProfile';
-    description: 'A design-system skin profile that maps shared vocabulary tokens to a concrete visual system (kotoba-ui or DADS).';
+    description: 'A design-system skin (DADS or liquid-glass) that can be activated for a workspace.';
     displayName: 'Skin Profile';
     icon: {
       type: 'blueprint';
@@ -146,10 +167,10 @@ export interface SkinProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       workspace: $ObjectMetadata.Link<WorkspaceContext, false>;
@@ -158,6 +179,18 @@ export interface SkinProfile extends $ObjectTypeDefinition {
     primaryKeyApiName: 'skinId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,21 +218,21 @@ export interface SkinProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'IsActive'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SkinFamily'
+       *   display name: 'RepositoryAnchorId'
        */
-      skinFamily: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +242,15 @@ export interface SkinProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TokenBridge'
+       *   display name: 'SkinName'
        */
-      tokenBridge: $PropertyDef<'string', 'nullable', 'single'>;
+      skinName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TokenBridgeVersion'
+       */
+      tokenBridgeVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
