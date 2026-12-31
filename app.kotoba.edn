@@ -23,7 +23,7 @@
 
  :ui {:kind :kotoba-dom
       :view-model "local-itonami.view"
-      :skin :jp-go-dds
+      :skin :awai
       :browser-engine :kotoba-lang/browser}
 
  ;; Sessions are CACAO/did:key held by the host in the macOS Keychain. The

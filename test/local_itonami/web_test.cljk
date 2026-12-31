@@ -1,0 +1,76 @@
+(ns local-itonami.web-test
+  "Verifies the standalone AWAI-4144 SSR HTML shell, semantic design tokens
+  (light + dark), WCAG 2.2 AA accessibility rules, and absence of retired
+  design-system identifiers."
+  (:require #?(:clj [kotoba.test :refer [deftest is testing]]
+               :cljs [cljs.test :refer-macros [deftest is testing]])
+            [kotoba.lang.text :as str]
+            [local-itonami.shell-app :as shell-app]
+            [local-itonami.web :as web]))
+
+(deftest ssr-html-renders-accessible-document
+  (let [html (web/->html shell-app/initial-state)]
+    (is (str/starts-with? html "<!DOCTYPE html>"))
+    (is (str/includes? html "<meta name=\"color-scheme\" content=\"light dark\">"))
+    (is (str/includes? html "<meta name=\"theme-color\" content=\"#f6f3ec\" media=\"(prefers-color-scheme: light)\">"))
+    (is (str/includes? html "<meta name=\"theme-color\" content=\"#101918\" media=\"(prefers-color-scheme: dark)\">"))
+    (is (str/includes? html "<script src=\"js/main.js\" defer></script>"))
+    (is (str/includes? html "class=\"itonami-app\""))
+    (is (str/includes? html "<main>"))
+    (is (str/includes? html "class=\"awai-container\""))
+    (is (str/includes? html "サインイン"))))
+
+(deftest stylesheet-defines-awai-4144-light-tokens
+  (let [css web/stylesheet]
+    (doseq [token ["--paper:#f6f3ec"
+                   "--surface:#fffdf7"
+                   "--ink:#172c29"
+                   "--muted:#415e57"
+                   "--action:#00655b"
+                   "--action-hover:#005047"
+                   "--on-action:#fffdf7"
+                   "--focus:#8e381e"
+                   "--line:#71867e"
+                   "--radius:0.875rem"]]
+      (is (str/includes? css token) (str "missing light token " token)))))
+
+(deftest stylesheet-defines-awai-4144-dark-tokens
+  (let [css web/stylesheet
+        dark-idx (str/index-of css "@media (prefers-color-scheme: dark)")
+        dark-section (when dark-idx (subs css dark-idx))]
+    (is (some? dark-idx) "missing prefers-color-scheme: dark block")
+    (when dark-section
+      (doseq [token ["--paper:#101918"
+                     "--surface:#1b2926"
+                     "--ink:#f0f5ee"
+                     "--muted:#b4c8bf"
+                     "--action:#8ee0c5"
+                     "--action-hover:#a9eedd"
+                     "--on-action:#0d241d"
+                     "--focus:#ffac84"
+                     "--line:#899e94"]]
+        (is (str/includes? dark-section token) (str "missing dark token " token))))))
+
+(deftest stylesheet-includes-wcag-accessibility-rules
+  (let [css web/stylesheet]
+    (is (str/includes? css "color-scheme:light dark"))
+    (is (str/includes? css "min-height:44px"))
+    (is (str/includes? css "outline:3px solid var(--focus)"))
+    (is (str/includes? css "prefers-reduced-motion: reduce"))
+    (is (str/includes? css "forced-colors: active"))))
+
+(deftest rendered-output-contains-no-retired-design-system-tokens
+  (let [forbidden [(str "jp-go-" "dds")
+                   (str "jp_go_" "dds")
+                   (str "dds" ".css")
+                   (str "dads" "-")
+                   (str "dds" "-ext-")]
+        html (web/->html shell-app/initial-state)]
+    (testing "stylesheet has no retired design-system tokens"
+      (doseq [tok forbidden]
+        (is (not (str/includes? web/stylesheet tok))
+            (str "unexpected retired token in stylesheet: " tok))))
+    (testing "rendered HTML has no retired design-system tokens"
+      (doseq [tok forbidden]
+        (is (not (str/includes? html tok))
+            (str "unexpected retired token in HTML: " tok))))))
