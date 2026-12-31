@@ -3,16 +3,16 @@
 
   ## The one rule this namespace exists to hold
 
-  **These views name no `dads-*` class and no `liquid-glass__*` class
+  **These views name no `awai-*` class and no `liquid-glass__*` class
   directly.** They call `local-itonami.skin`, which resolves a component to
-  whichever design system the app was built with. That is what makes the same
-  view render as DADS (デジタル庁デザインシステム, light-fixed, the skin this
-  app ships) or as kotoba-ui/HIG (light+dark) without a rewrite — the
-  共通化 seam described in ADR-2607262000.
+  whichever skin the app was built with. That is what makes the same view
+  render with standalone AWAI-4144 tokens (light+dark, WCAG 2.2 AA, the
+  default skin this app ships) or as kotoba-ui/HIG (light+dark) without a
+  rewrite — the 共通化 seam described in ADR-2607262000.
 
-  Colour and type come from the `--hig-*` token contract in both skins
-  (`jp-go-dds.tokens` bridges it onto DADS primitives), so a view never
-  writes a raw hex or a px font-size — kotoba-uiux rule 2.
+  Colour and type come from the standalone AWAI-4144 semantic token contract
+  (and `--hig-*` aliases emitted by `local-itonami.web`), so a view never
+  writes a raw hex or a px font-size.
 
   ## Why the cockpit view lives here and not in cloud-itonami
 
@@ -182,7 +182,7 @@
        :else (into [:div {:class "itonami-effects"}] (map effect-row pending))))))
 
 (defn- field
-  "ラベル + 入力。**skin-neutral** — `dads-*` を書かない。"
+  "ラベル + 入力。**skin-neutral** — 特定の skin クラスを書かない。"
   [{:keys [id label type autocomplete placeholder hint disabled?]}]
   [:div {:class "itonami-field"}
    [:label {:class "itonami-field__label" :for id} label]
@@ -320,14 +320,15 @@
         by-lane (when effects (group-by lane-of effects))]
     [:div {:class "itonami-app"}
      (header scope)
-     (skin/container
-      (when (= :error status)
-        (skin/notice "itonami.cloud に接続できませんでした。" {:tone :error}))
-      (setup-section setup)
-      (sign-in-section state)
-      (when admitted?
-        (list
-         (metrics-section metrics status)
-         (lane-section "承認待ち — 業務" (when effects (get by-lane :workspace [])))
-         (lane-section "承認待ち — 商談" (when effects (get by-lane :crm [])))
-         (lane-section "承認待ち — マーケ" (when effects (get by-lane :marketing []))))))]))
+     [:main
+      (skin/container
+       (when (= :error status)
+         (skin/notice "itonami.cloud に接続できませんでした。" {:tone :error}))
+       (setup-section setup)
+       (sign-in-section state)
+       (when admitted?
+         (list
+          (metrics-section metrics status)
+          (lane-section "承認待ち — 業務" (when effects (get by-lane :workspace [])))
+          (lane-section "承認待ち — 商談" (when effects (get by-lane :crm [])))
+          (lane-section "承認待ち — マーケ" (when effects (get by-lane :marketing []))))))]]))

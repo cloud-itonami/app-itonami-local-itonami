@@ -23,101 +23,222 @@
 
   ## CSS
 
-  `jp-go-dds` ships the vendored DADS stylesheet as a resource and keeps its
-  own page fn pure by making the caller read it. `jp-go-dds.tokens/skin-css`
-  supplies the `--hig-*` bridge plus the design-quality corrections. App CSS
-  comes last so it wins."
-  (:require [kotoba.io :as io]
-            [jp-go-dds.page :as dds-page]
-            [jp-go-dds.tokens :as tokens]
+  Emits standalone AWAI-4144 semantic design tokens (light + dark), accessible
+  base rules (44px minimum tap targets, 3px `:focus-visible` outline,
+  `prefers-reduced-motion: reduce`, `forced-colors: active`, WCAG 2.2 AA
+  contrast), AWAI component rules, and app layout rules with zero external
+  design-system dependency."
+  (:require [html.core :as html]
+            [kotoba.io :as io]
             [local-itonami.shell-app :as shell-app]
             [local-itonami.view :as view]))
 
-(def app-css
-  "Only layout/structure. No colour and no font-size literals — those come
-  from the `--hig-*` tokens the skin bridges (kotoba-uiux rule 2)."
+(def tokens-css
+  "Standalone AWAI-4144 semantic design tokens (light + dark) and accessible
+  base rules (WCAG 2.2 AA)."
   (str
-   ".itonami-app{min-height:100dvh;background:var(--hig-color-system-background)}"
-   ".itonami-header{border-bottom:1px solid var(--hig-color-separator);"
+   ":root{"
+   "color-scheme:light dark;"
+   "--paper:#f6f3ec;"
+   "--surface:#fffdf7;"
+   "--ink:#172c29;"
+   "--muted:#415e57;"
+   "--action:#00655b;"
+   "--action-hover:#005047;"
+   "--on-action:#fffdf7;"
+   "--focus:#8e381e;"
+   "--line:#71867e;"
+   "--radius:0.875rem;"
+   "--font-sans:system-ui,-apple-system,BlinkMacSystemFont,\"Hiragino Sans\",\"Hiragino Kaku Gothic ProN\",\"Noto Sans JP\",sans-serif;"
+   "--font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;"
+   "--hig-color-system-background:var(--paper);"
+   "--hig-color-secondary-system-background:var(--surface);"
+   "--hig-color-label:var(--ink);"
+   "--hig-color-secondary-label:var(--muted);"
+   "--hig-color-tertiary-label:var(--muted);"
+   "--hig-color-separator:var(--line);"
+   "--hig-color-tint:var(--action);"
+   "--hig-palette-red:var(--focus);"
+   "--hig-font-text:var(--font-sans);"
+   "--hig-font-display:var(--font-sans);"
+   "--hig-font-mono:var(--font-mono)}"
+   ":root[data-theme=\"light\"]{"
+   "color-scheme:light;"
+   "--paper:#f6f3ec;"
+   "--surface:#fffdf7;"
+   "--ink:#172c29;"
+   "--muted:#415e57;"
+   "--action:#00655b;"
+   "--action-hover:#005047;"
+   "--on-action:#fffdf7;"
+   "--focus:#8e381e;"
+   "--line:#71867e}"
+   "@media (prefers-color-scheme: dark){"
+   ":root{"
+   "--paper:#101918;"
+   "--surface:#1b2926;"
+   "--ink:#f0f5ee;"
+   "--muted:#b4c8bf;"
+   "--action:#8ee0c5;"
+   "--action-hover:#a9eedd;"
+   "--on-action:#0d241d;"
+   "--focus:#ffac84;"
+   "--line:#899e94}}"
+   ":root[data-theme=\"dark\"]{"
+   "color-scheme:dark;"
+   "--paper:#101918;"
+   "--surface:#1b2926;"
+   "--ink:#f0f5ee;"
+   "--muted:#b4c8bf;"
+   "--action:#8ee0c5;"
+   "--action-hover:#a9eedd;"
+   "--on-action:#0d241d;"
+   "--focus:#ffac84;"
+   "--line:#899e94}"
+   "*,*::before,*::after{box-sizing:border-box}"
+   "html{background:var(--paper);color:var(--ink);font-family:var(--font-sans);"
+   "line-height:1.6;-webkit-text-size-adjust:100%}"
+   "body{margin:0;background:var(--paper);color:var(--ink);"
+   "padding-top:env(safe-area-inset-top,0px);"
+   "padding-left:env(safe-area-inset-left,0px);"
+   "padding-right:env(safe-area-inset-right,0px);"
+   "padding-bottom:env(safe-area-inset-bottom,0px)}"
+   "button,input,select,textarea,summary,[role=\"button\"]{min-height:44px;font:inherit}"
+   "button,[role=\"button\"]{min-width:44px}"
+   ":where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{"
+   "outline:3px solid var(--focus);outline-offset:2px}"
+   "@media (prefers-reduced-motion: reduce){"
+   "*,*::before,*::after{animation-duration:0.01ms!important;"
+   "animation-iteration-count:1!important;"
+   "transition-duration:0.01ms!important;"
+   "scroll-behavior:auto!important}}"
+   "@media (forced-colors: active){"
+   ".awai-card,.awai-chip,.awai-notice,.itonami-effect,.itonami-step,"
+   ".itonami-field__input,.itonami-action{border:1px solid CanvasText}"
+   ".itonami-action{background:ButtonFace;color:ButtonText;forced-color-adjust:auto}"
+   ":where(a,button,input,select,textarea,summary,[tabindex]):focus-visible,"
+   ".itonami-field__input:focus-visible,.itonami-action:focus-visible{"
+   "outline:3px solid Highlight;outline-offset:2px}}"))
+
+(def component-css
+  "Standalone AWAI-4144 component primitives using semantic tokens only."
+  (str
+   ".awai-container{width:100%;max-width:56rem;margin-inline:auto;padding-inline:1rem}"
+   ".awai-section{margin-block:1.5rem}"
+   ".awai-stack{display:flex;flex-direction:column;gap:0.75rem}"
+   ".awai-card{background:var(--surface);color:var(--ink);"
+   "border:1px solid var(--line);border-radius:var(--radius);padding:1rem}"
+   ".awai-heading{margin:0 0 0.75rem;color:var(--ink);font-size:1.25rem;"
+   "line-height:1.3;font-weight:700}"
+   ".awai-chip{display:inline-flex;align-items:center;padding:0.125rem 0.625rem;"
+   "border:1px solid var(--line);border-radius:999px;background:var(--surface);"
+   "color:var(--ink);font-size:0.875rem;font-weight:600;line-height:1.4}"
+   ".awai-chip--warning{border-color:var(--focus);color:var(--focus)}"
+   ".awai-notice{margin-block:1rem;padding:0.875rem 1rem;"
+   "border:1px solid var(--line);border-left:4px solid var(--action);"
+   "border-radius:var(--radius);background:var(--surface);color:var(--ink)}"
+   ".awai-notice--error{border-left-color:var(--focus)}"
+   ".awai-notice--warning{border-left-color:var(--focus)}"
+   ".awai-notice--success{border-left-color:var(--action)}"
+   ".awai-notice__body{color:var(--ink);line-height:1.5}"))
+
+(def app-css
+  "App layout and cockpit styles backed by AWAI-4144 semantic tokens."
+  (str
+   ".itonami-app{min-height:100dvh;background:var(--paper);color:var(--ink)}"
+   ".itonami-header{border-bottom:1px solid var(--line);"
    "padding-block:0.75rem;"
    "padding-top:calc(0.75rem + env(safe-area-inset-top,0px));"
-   "background:var(--hig-color-system-background)}"
-   ".itonami-header .dds-ext-container{display:flex;align-items:center;"
-   "justify-content:space-between;gap:1rem}"
-   ".itonami-brand{font-weight:700;color:var(--hig-color-label)}"
-   ".itonami-scope{color:var(--hig-color-secondary-label);"
-   "font-family:var(--hig-font-mono)}"
+   "background:var(--surface)}"
+   ".itonami-header .awai-container,.itonami-header .kui-container{"
+   "display:flex;align-items:center;justify-content:space-between;gap:1rem}"
+   ".itonami-brand{font-weight:700;color:var(--ink)}"
+   ".itonami-scope{color:var(--muted);font-family:var(--font-mono)}"
    ".itonami-metrics{display:grid;gap:0.75rem;"
    "grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}"
    ".itonami-metric{display:flex;flex-direction:column;gap:0.25rem}"
-   ".itonami-metric__label{color:var(--hig-color-secondary-label)}"
-   ".itonami-metric__value{font-size:1.75rem;line-height:1.1;"
-   "color:var(--hig-color-label)}"
+   ".itonami-metric__label{color:var(--muted)}"
+   ".itonami-metric__value{font-size:1.75rem;line-height:1.1;color:var(--ink)}"
    ".itonami-metric__value--sm{font-size:1.125rem}"
-   ".itonami-metric__detail{color:var(--hig-color-tertiary-label)}"
+   ".itonami-metric__detail{color:var(--muted)}"
    ".itonami-effects{display:flex;flex-direction:column;gap:0.5rem}"
-   ".itonami-effect{border:1px solid var(--hig-color-separator);"
-   "border-radius:0.5rem;padding:0.75rem;display:flex;"
+   ".itonami-effect{background:var(--surface);border:1px solid var(--line);"
+   "border-radius:var(--radius);padding:0.75rem;display:flex;"
    "flex-direction:column;gap:0.5rem}"
-   ".itonami-effect--attention{border-left:4px solid var(--hig-color-tint)}"
+   ".itonami-effect--attention{border-left:4px solid var(--action)}"
    ".itonami-effect__head{display:flex;align-items:center;"
    "justify-content:space-between;gap:0.5rem}"
-   ".itonami-effect__kind{font-weight:700;color:var(--hig-color-label)}"
-   ".itonami-effect__meta{display:flex;gap:0.75rem;"
-   "color:var(--hig-color-secondary-label)}"
-   ".itonami-effect__id{font-family:var(--hig-font-mono)}"
-   ".itonami-empty{color:var(--hig-color-secondary-label)}"
-   ;; サインインの入力欄。**44px 下限は指で押せる最小寸法（HIG）**なので
-   ;; 削らない — このアプリは iOS でも動く。
+   ".itonami-effect__kind{font-weight:700;color:var(--ink)}"
+   ".itonami-effect__meta{display:flex;gap:0.75rem;color:var(--muted)}"
+   ".itonami-effect__id{font-family:var(--font-mono)}"
+   ".itonami-empty{color:var(--muted)}"
+   ;; サインインの入力欄。44px 下限は指で押せる最小寸法。
    ".itonami-field{display:flex;flex-direction:column;gap:0.25rem;"
    "margin-block:0.75rem}"
-   ".itonami-field__label{color:var(--hig-color-secondary-label)}"
-   ".itonami-field__input{width:100%;box-sizing:border-box;min-height:44px;"
-   "padding:0.5rem 0.75rem;border-radius:0.5rem;"
-   "border:1px solid var(--hig-color-separator);"
-   "background:var(--hig-color-system-background);"
-   "color:var(--hig-color-label)}"
-   ;; focus ring は消さない（kotoba-uiux rule 7）。
-   ".itonami-field__input:focus-visible{outline:2px solid var(--hig-color-tint);"
+   ".itonami-field__label{color:var(--muted)}"
+   ".itonami-field__input{width:100%;min-height:44px;"
+   "padding:0.5rem 0.75rem;border-radius:var(--radius);"
+   "border:1px solid var(--line);"
+   "background:var(--surface);color:var(--ink)}"
+   ".itonami-field__input:focus-visible{outline:3px solid var(--focus);"
    "outline-offset:2px}"
-   ".itonami-field__hint{color:var(--hig-color-tertiary-label)}"
-   ".itonami-action{width:100%;min-height:44px;border:none;border-radius:0.5rem;"
-   "padding:0.5rem 1rem;font-weight:700;cursor:pointer;"
-   "background:var(--hig-color-tint);color:var(--hig-color-system-background)}"
+   ".itonami-field__hint{color:var(--muted)}"
+   ".itonami-action{width:100%;min-height:44px;min-width:44px;border:none;"
+   "border-radius:var(--radius);padding:0.5rem 1rem;font-weight:700;"
+   "cursor:pointer;background:var(--action);color:var(--on-action)}"
+   ".itonami-action:hover:not([disabled]){background:var(--action-hover)}"
+   ".itonami-action:focus-visible{outline:3px solid var(--focus);"
+   "outline-offset:2px}"
    ;; 通信中は押せない。二重送信で引換券が2枚出ると片方が宙に浮く。
    ".itonami-action[disabled]{opacity:0.5;cursor:progress}"
    ".itonami-signin-button{margin-top:1rem}"
-   ".itonami-chip--warning{color:var(--hig-palette-red)}"
+   ".itonami-chip--warning{color:var(--focus);border-color:var(--focus)}"
    ".itonami-steps{display:flex;flex-direction:column;gap:0.5rem}"
-   ".itonami-step{border:1px solid var(--hig-color-separator);"
-   "border-radius:0.5rem;padding:0.625rem;display:flex;"
+   ".itonami-step{background:var(--surface);border:1px solid var(--line);"
+   "border-radius:var(--radius);padding:0.625rem;display:flex;"
    "flex-direction:column;gap:0.25rem}"
-   ".itonami-step--done{border-left:4px solid var(--hig-color-tint)}"
+   ".itonami-step--done{border-left:4px solid var(--action)}"
    ".itonami-step__head{display:flex;align-items:center;"
    "justify-content:space-between;gap:0.5rem}"
-   ".itonami-step__label{font-weight:700;color:var(--hig-color-label)}"
-   ".itonami-step__detail{color:var(--hig-color-secondary-label)}"
-   ".itonami-step__requires{color:var(--hig-palette-red)}"))
+   ".itonami-step__label{font-weight:700;color:var(--ink)}"
+   ".itonami-step__detail{color:var(--muted)}"
+   ".itonami-step__requires{color:var(--focus)}"))
 
-(defn dds-css
-  "Read the vendored DADS stylesheet off the classpath. jp-go-dds keeps its
-  page fn pure by never doing this itself, so the consumer does it."
-  []
-  (slurp (io/resource "jp_go_dds/dds.css")))
+(def stylesheet
+  "Complete standalone AWAI-4144 stylesheet emitted into the SSR document."
+  (str tokens-css "\n" component-css "\n" app-css))
+
+(defn page
+  "Build the full HTML document hiccup with light/dark metadata and inline CSS."
+  [{:keys [title description lang css head] :or {lang "ja"}} & body]
+  [:html {:lang lang}
+   (into
+    [:head
+     [:meta {:charset "utf-8"}]
+     [:meta {:name "viewport" :content "width=device-width, initial-scale=1, viewport-fit=cover"}]
+     [:meta {:name "color-scheme" :content "light dark"}]
+     [:meta {:name "theme-color" :content "#f6f3ec" :media "(prefers-color-scheme: light)"}]
+     [:meta {:name "theme-color" :content "#101918" :media "(prefers-color-scheme: dark)"}]
+     [:title (or title "")]
+     (when description [:meta {:name "description" :content description}])
+     ;; html.core renders :style as a raw-text tag, so pass a plain string.
+     [:style (or css "")]]
+    (or head []))
+   (into [:body] body)])
 
 (defn ->html
   "Render one cockpit state to a complete HTML document."
   [state]
-  (dds-page/->page
-   {:title "itonami"
-    :description "itonami.cloud の承認キュー"
-    :css (dds-css)
-    :app-css (str tokens/skin-css app-css)
-    ;; shadow-cljs の browser build。SSR が出した同じ view を、状態が変わる
-    ;; たびに local-itonami.app が再描画する。defer なので初回描画は SSR の
-    ;; ままで、JS が落ちても画面は出る。
-    :head [[:script {:src "js/main.js" :defer true}]]}
-   (view/screen state)))
+  (html/html5
+   (page
+    {:title "itonami"
+     :description "itonami.cloud の承認キュー"
+     :css stylesheet
+     ;; shadow-cljs の browser build。SSR が出した同じ view を、状態が変わる
+     ;; たびに local-itonami.app が再描画する。defer なので初回描画は SSR の
+     ;; ままで、JS が落ちても画面は出る。
+     :head [[:script {:src "js/main.js" :defer true}]]}
+    (view/screen state))))
 
 (defn -main
   "Write the web bundle `:web/dist-dir` points at.

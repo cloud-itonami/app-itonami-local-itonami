@@ -2,7 +2,7 @@
   "The load-bearing test here is `views-name-no-design-system-class-directly`:
   it is what actually enforces the 共通化 seam. Everything else in this repo
   can be right and the seam is still worthless if one view hard-codes
-  `dads-button`."
+  `awai-card`."
   (:require #?(:clj [kotoba.test :refer [deftest is testing]]
                :cljs [cljs.test :refer-macros [deftest is testing]])
             [kotoba.lang.text :as str]
@@ -53,26 +53,29 @@
 ;; ───────────────── the seam ─────────────────
 
 (deftest views-name-no-design-system-class-directly
-  (testing "under the DADS skin the tree carries dads-*/dds-ext-* classes"
-    (let [cs (set (classes-in (view/screen sample-state)))]
-      (is (contains? cs "dds-ext-container"))
-      (is (some #(str/starts-with? % "dads-") cs))))
-
-  (testing "swapping the skin swaps every design-system class, with no view edit"
-    (binding [skin/*skin* skin/kotoba-ui]
+  (let [legacy-prefixes [(str "dads" "-") (str "dds" "-ext-")]]
+    (testing "under the default AWAI-4144 skin the tree carries awai-* classes only"
       (let [cs (set (classes-in (view/screen sample-state)))]
-        (is (not-any? #(or (str/starts-with? % "dads-")
-                           (str/starts-with? % "dds-ext-"))
-                      cs)
-            "a DADS class survived a skin swap -- something is hard-coded")
-        (is (contains? cs "kui-container")))))
+        (is (contains? cs "awai-container"))
+        (is (some #(str/starts-with? % "awai-") cs))
+        (is (not-any? (fn [c] (some #(str/starts-with? c %) legacy-prefixes)) cs)
+            "a retired design-system class appeared under the default skin")))
 
-  (testing "app-owned itonami-* classes are skin-independent and survive both"
-    (doseq [s [skin/dads skin/kotoba-ui]]
-      (binding [skin/*skin* s]
+    (testing "swapping the skin swaps every design-system class, with no view edit"
+      (binding [skin/*skin* skin/kotoba-ui]
         (let [cs (set (classes-in (view/screen sample-state)))]
-          (is (contains? cs "itonami-app"))
-          (is (contains? cs "itonami-metric")))))))
+          (is (not-any? #(str/starts-with? % "awai-") cs)
+              "an awai-* class survived a skin swap -- something is hard-coded")
+          (is (not-any? (fn [c] (some #(str/starts-with? c %) legacy-prefixes)) cs)
+              "a retired design-system class survived a skin swap -- something is hard-coded")
+          (is (contains? cs "kui-container")))))
+
+    (testing "app-owned itonami-* classes are skin-independent and survive both"
+      (doseq [s [skin/awai skin/kotoba-ui]]
+        (binding [skin/*skin* s]
+          (let [cs (set (classes-in (view/screen sample-state)))]
+            (is (contains? cs "itonami-app"))
+            (is (contains? cs "itonami-metric"))))))))
 
 (deftest views-contain-no-raw-colour-or-size
   (testing "kotoba-uiux rule 2 -- colour/type come from --hig-* tokens only"

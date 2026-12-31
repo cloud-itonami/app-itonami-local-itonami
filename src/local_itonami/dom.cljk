@@ -20,7 +20,7 @@
   workspace renders to: `html.core/->html` for SSR and WebView bundles,
   reagent for the browser, and this compiler for the native `kotoba:dom`
   surface. That is what makes a single skin-neutral view layer possible
-  across `jp-go-dds` (DADS) and `kotoba-ui` (HIG) — see the same ADR.
+  across standalone AWAI-4144 (`local-itonami.skin/awai`) and `kotoba-ui` (HIG) — see the same ADR.
 
   ## Contract
 

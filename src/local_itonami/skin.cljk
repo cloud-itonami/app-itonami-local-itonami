@@ -3,18 +3,16 @@
 
   ## The problem this solves
 
-  This workspace has two design systems and a repo-wide rule that names only
-  one of them:
+  This app supports two skin vocabularies without rewriting views:
 
-  - `kotoba-ui` (+ `appkit`/`uikit`) — the HIG/liquid-glass paved road, the
-    mandatory entry point per ADR-2607122200. light + dark.
-  - `jp-go-digital-design-system` — デジタル庁デザインシステム (DADS),
-    introduced by ADR-2607141915 as an **explicit opt-out** for
-    公共・行政文脈 services, adopted so far by one app (`ai-gftd-itad`).
-    light-fixed (upstream ships no dark palette).
+  - `awai` — standalone AWAI-4144 semantic design tokens and accessible CSS
+    (light + dark, WCAG 2.2 AA). Self-contained in this repo with zero
+    external design-system dependency.
+  - `kotoba-ui` (+ `appkit`/`uikit`) — the HIG/liquid-glass paved road,
+    light + dark.
 
-  An app that hard-codes `dads-*` classes in its views cannot move to the
-  other skin without a rewrite, and vice versa. That is the whole cost of
+  An app that hard-codes skin-specific classes in its views cannot move to
+  the other skin without a rewrite, and vice versa. That is the whole cost of
   having two, and it is paid per app, forever, unless the views are written
   against something neutral.
 
@@ -26,42 +24,44 @@
 
   Two things make this cheap rather than a new abstraction empire:
 
-  1. **The component sets are already near-isomorphic.** DADS gives
-     button/heading/table/chip/divider/accordion/input + `dds-ext-*`
-     container/section/grid/stack/card; `kotoba-ui.shell` gives
-     stack/section/hero/grid/app-shell/page. The vocabulary below is their
-     intersection plus what this cockpit actually needs — not a superset
-     invented up front.
-  2. **Colour and type do not go through here at all.** Both skins publish
-     the `--hig-*` token contract (`jp-go-dds.tokens/skin-css` bridges it onto
-     DADS primitives), so views and SVG assets reference tokens directly and
-     are already skin-neutral. Only *structure* needs a seam.
+  1. **The component sets are already near-isomorphic.** The vocabulary below
+     is the intersection of container/section/stack/card/heading/chip/notice
+     plus what this cockpit actually needs — not a superset invented up front.
+  2. **Colour and type do not go through here at all.** Views and SVG assets
+     reference semantic CSS custom properties directly (`--paper`, `--surface`,
+     `--ink`, `--muted`, `--action`, `--action-hover`, `--on-action`, `--focus`,
+     `--line`, `--radius`, and `--hig-*` aliases emitted by
+     `local-itonami.web`), so only *structure* needs a seam.
 
   ## Why this lives in the app and not in a library (yet)
 
   It is one consumer. Promoting it to `kotoba-lang` before a second app needs
   it would be the same speculative-generality mistake as the abstraction it
   replaces. ADR-2607262000 records the promotion trigger: **the second app
-  that wants to switch skins.** Until then this stays ~80 lines here."
+  that wants to switch skins.** Until then this stays small here."
   (:require [kotoba.lang.text :as str]))
 
-(def dads
-  "DADS class vocabulary. Names are upstream's (`dads-*`) plus this repo's
-  vendored layout helpers (`dds-ext-*`); neither is invented here."
-  {:id :dads
-   :container "dds-ext-container"
-   :section "dds-ext-section"
-   :stack "dds-ext-stack"
-   :card "dds-ext-card"
-   :heading "dads-heading"
-   :chip "dads-chip-label"
-   ;; DADS は severity を data-type 属性で選ぶので、ここに修飾子クラスは無い。
-   :notice "dads-notification-banner"})
+(def awai
+  "Standalone AWAI-4144 semantic class vocabulary (light + dark, WCAG 2.2 AA).
+  Self-contained in this repo with zero external design-system dependency."
+  {:id :awai
+   :container "awai-container"
+   :section "awai-section"
+   :stack "awai-stack"
+   :card "awai-card"
+   :heading "awai-heading"
+   :chip "awai-chip"
+   :chip-warning "awai-chip--warning"
+   :notice "awai-notice"
+   :notice-error "awai-notice--error"
+   :notice-warning "awai-notice--warning"
+   :notice-success "awai-notice--success"
+   :notice-info "awai-notice--info"})
 
 (def kotoba-ui
-  "kotoba-ui/HIG class vocabulary, for an app that wants light+dark. Present
-  so the seam is demonstrably two-sided rather than a DADS wrapper with a
-  hypothetical second implementation."
+  "kotoba-ui/HIG class vocabulary, for an app that wants liquid-glass classes.
+  Present so the seam is demonstrably two-sided rather than a single-skin
+  wrapper with a hypothetical second implementation."
   {:id :kotoba-ui
    :container "kui-container"
    :section "kui-section"
@@ -74,11 +74,9 @@
    :notice-error "liquid-glass__alert--error"})
 
 (def ^:dynamic *skin*
-  "The active skin. DADS by default: itonami is a 事業者向け business-OS whose
-  surface is 許認可 / 調達 / 法人実体 / 官公庁 adjacent, which is squarely the
-  context ADR-2607141915 introduced DADS for — this is a deliberate,
-  documented opt-out from the kotoba-uiux default, not an oversight."
-  dads)
+  "The active skin. Standalone AWAI-4144 (`awai`) by default: light + dark,
+  WCAG 2.2 AA, and zero external design-system dependency."
+  awai)
 
 (defn skin-id [] (:id *skin*))
 
@@ -114,43 +112,42 @@
   (into [(keyword (str "h" level)) {:class (cls :heading)}] children))
 
 (defn chip
-  "`:tone` — `:neutral` (default) or `:warning`。
+  "`:tone` — `:neutral` (default) or `:warning`.
 
-  DADS の `dads-chip-label` は severity 修飾子を持たない（`__icon` しか
-  子要素が無い）ので、色は app 所有の `itonami-chip--warning` で付ける。
-  上流に無い修飾子を捏造してクラス名に書かない — 書いても CSS が無いので
-  無言で効かないだけになる。"
+  Resolves the skin's chip and warning modifier classes, keeping the
+  app-owned `itonami-chip--warning` hook for warning tone."
   ([label] (chip label {}))
   ([label {:keys [tone]}]
-   [:span {:class (str (cls :chip)
+   [:span {:class (str (if (= :warning tone)
+                         (cls :chip :chip-warning)
+                         (cls :chip))
                        (when (= :warning tone) " itonami-chip--warning"))}
     (str label)]))
 
-(def ^:private dads-notice-type
-  "DADS の notification banner は severity を **class ではなく
-  `data-type` 属性**で選ぶ（`dads-notification-banner[data-type=\"error\"]`）。
-
-  最初 `dads-notification-banner--error` という修飾子クラスを書いていたが、
-  vendored CSS にそんなセレクタは無く、しかも banner の base rule は
-  `__heading`/`__body` の子要素を前提にした内部レイアウトなので、裸の div に
-  文字列を入れると**1文字ずつ縦積みになる**（実機で確認した）。"
-  {:error "error" :warning "warning" :success "success" :info "info-1"})
+(def ^:private awai-notice-tone
+  "Maps notice tone keywords to `data-tone` values for the standalone
+  AWAI-4144 notice markup."
+  {:error "error" :warning "warning" :success "success" :info "info"})
 
 (defn notice
-  "`:tone` — `:info` (default) / `:error` / `:warning` / `:success`。
+  "`:tone` — `:info` (default) / `:error` / `:warning` / `:success`.
 
-  DADS では実際の contract（`data-type` + `data-style` + `__body`）を満たす
-  markup を出す。kotoba-ui skin では class 表現に落ちる — severity の表し方が
-  2つのデザインシステムで違う、というのがまさに接ぎ目がある理由。"
+  Under the standalone AWAI-4144 skin, emits modifier classes, `data-tone`,
+  `role`, and an inner `awai-notice__body` wrapper. Under `kotoba-ui`, falls
+  back to its alert class expression."
   ([body] (notice body {}))
   ([body {:keys [tone] :or {tone :info}}]
-   (let [role (if (= :error tone) "alert" "status")]
-     (if (= :dads (skin-id))
-       [:div {:class (cls :notice)
-              :data-type (get dads-notice-type tone "info-1")
-              :data-style "standard"
+   (let [role (if (= :error tone) "alert" "status")
+         tone-key (case tone
+                    :error :notice-error
+                    :warning :notice-warning
+                    :success :notice-success
+                    :notice-info)]
+     (if (= :awai (skin-id))
+       [:div {:class (cls :notice tone-key)
+              :data-tone (get awai-notice-tone tone "info")
               :role role}
-        [:div {:class "dads-notification-banner__body"} body]]
+        [:div {:class "awai-notice__body"} body]]
        [:div {:class (if (= :error tone) (cls :notice :notice-error) (cls :notice))
               :role role}
         body]))))
